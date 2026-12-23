@@ -10,7 +10,7 @@ const MAT_IDS = Object.keys(MATERIALS);
 
 const state = {
   partId: 'bracket',
-  materialId: 'pp',
+  materialId: 'hdpe',
   rule: 'cut',
   view: 'overlay',
   force: PARTS.bracket.force,
@@ -34,6 +34,9 @@ for (const id of PART_IDS) {
 }
 
 let customCurve = null;
+let lastCurve = null;
+let solvingCustom = false;
+let solveProgress = 0;
 let worker = null;
 let dragTimer = null;
 
@@ -44,7 +47,7 @@ function currentPart() {
 }
 
 function currentCurve() {
-  return state.customActive ? customCurve : state.curves[state.partId];
+  return state.customActive ? (customCurve || (solvingCustom ? lastCurve : null)) : state.curves[state.partId];
 }
 
 function pickShape(curve, share) {
@@ -92,25 +95,37 @@ function cancelSolve() {
   state.jobId++;
   if (worker) worker.terminate();
   worker = null;
-  customCurve = null;
+  solvingCustom = false;
+  solveProgress = 0;
 }
 
 function initWorker() {
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   worker.onerror = () => {
+    solvingCustom = false;
     setStatus('Could not start the solver. Reset the pins or reload the page.', true);
+    renderAll();
   };
   worker.onmessage = ({ data }) => {
     if (data.jobId !== state.jobId) return;
     if (data.type === 'invalid') {
+      solvingCustom = false;
+      customCurve = null;
+      lastCurve = null;
       setStatus('Load touches a support: move pins apart to load the beam.', true);
+      renderAll();
       return;
     }
     if (data.type === 'progress') {
+      solveProgress = data.stepIndex / data.totalSteps;
       setStatus(`Carving custom layout (${data.stepIndex}/${data.totalSteps}, ${Math.round(data.share * 100)}% fill, iter ${data.iterations})…`);
+      drawCanvas(currentEvalActive());
       return;
     }
     if (data.type === 'done') {
+      solvingCustom = false;
+      solveProgress = 1;
+      lastCurve = null;
       customCurve = data.curve.map(d => ({
         share: d.share,
         c: d.c,
@@ -120,22 +135,31 @@ function initWorker() {
       setStatus(`Solved custom pins at 6 fills. ${data.curve.length} points on the stiffness curve.`);
     }
     if (data.type === 'error') {
+      solvingCustom = false;
       setStatus(`Could not solve this layout (${data.message}). Try placing supports on opposite ends or edges.`, true);
+      renderAll();
     }
   };
 }
 
 function scheduleCustomSolve() {
+  const prevCurve = customCurve || lastCurve || state.curves[state.partId];
   cancelSolve();
+  customCurve = null;
   state.customActive = true;
-  renderAll();
   const part = currentPart();
   if (loadOnSupport(part, state.load, state.supports)) {
+    lastCurve = null;
+    renderAll();
     setStatus('Load sits right on a support — move the load or support pin apart.', true);
     return;
   }
+  lastCurve = prevCurve;
+  solvingCustom = true;
+  solveProgress = 0;
+  renderAll();
   const jobId = state.jobId;
-  setStatus('Queuing live SIMP solve in browser worker…');
+  setStatus('Working out the new shape in your browser (about 5–10 s)…');
   dragTimer = setTimeout(() => {
     if (!worker) initWorker();
     worker.postMessage({
@@ -169,6 +193,8 @@ function selectPart(id) {
   state.load = { ...part.load };
   state.supports = part.supports.map(s => ({ ...s }));
   state.customActive = false;
+  customCurve = null;
+  lastCurve = null;
   cancelSolve();
   const fs = el('force-slider');
   fs.min = part.forceRange[0]; fs.max = part.forceRange[1]; fs.step = part.forceRange[2]; fs.value = state.force;
@@ -188,6 +214,43 @@ function canvasGeometry(canvas, part) {
   return { padX, padY, boxW: availW, boxH, w, h };
 }
 
+function currentEvalActive() {
+  const curve = currentCurve();
+  if (!curve) return null;
+  return evalMaterial(curve, currentPart(), state.materialId);
+}
+
+function drawCells(ctx, shape, part, ox, oy, cw, ch, fill) {
+  if (!shape) return;
+  ctx.fillStyle = fill;
+  for (let ex = 0; ex < part.nx; ex++) {
+    for (let ey = 0; ey < part.ny; ey++) {
+      if (shape[ex * part.ny + ey]) {
+        ctx.fillRect(ox + ex * cw, oy + ey * ch, Math.ceil(cw), Math.ceil(ch));
+      }
+    }
+  }
+}
+
+function drawPerimeter(ctx, shape, part, ox, oy, cw, ch, color, width = 2) {
+  if (!shape) return;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  for (let ex = 0; ex < part.nx; ex++) {
+    for (let ey = 0; ey < part.ny; ey++) {
+      const idx = ex * part.ny + ey;
+      if (!shape[idx]) continue;
+      const x0 = ox + ex * cw, y0 = oy + ey * ch;
+      if (ex === 0 || !shape[(ex - 1) * part.ny + ey]) { ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + ch); }
+      if (ex === part.nx - 1 || !shape[(ex + 1) * part.ny + ey]) { ctx.moveTo(x0 + cw, y0); ctx.lineTo(x0 + cw, y0 + ch); }
+      if (ey === 0 || !shape[ex * part.ny + ey - 1]) { ctx.moveTo(x0, y0); ctx.lineTo(x0 + cw, y0); }
+      if (ey === part.ny - 1 || !shape[ex * part.ny + ey + 1]) { ctx.moveTo(x0, y0 + ch); ctx.lineTo(x0 + cw, y0 + ch); }
+    }
+  }
+  ctx.stroke();
+}
+
 function drawCanvas(evalActive) {
   const part = currentPart();
   const curve = currentCurve();
@@ -200,6 +263,43 @@ function drawCanvas(evalActive) {
   ctx.fillStyle = '#f5f3ee';
   ctx.fillRect(0, 0, w, h);
 
+  // Pick nearest shapes from current curve
+  const rShape = pickShape(curve, evalActive?.r.share)?.design;
+  const vShape = pickShape(curve, evalActive?.v.share)?.design;
+
+  ctx.save();
+  if (solvingCustom) ctx.globalAlpha = 0.4;
+
+  if (state.view === 'split') {
+    const gap = 36;
+    const halfW = (boxW - gap) / 2;
+    const halfH = Math.round(halfW * (part.h / part.w));
+    const topY = padY + Math.round((boxH - halfH) / 2);
+    const cw = halfW / part.nx;
+    const ch = halfH / part.ny;
+    const panels = [
+      { ox: padX, title: `Virgin (${fmtPct(evalActive?.v.share)} · ${fmtMass(evalActive?.v.mass)})`, shape: vShape, color: '#9e520f' },
+      { ox: padX + halfW + gap, title: `Recycled (${fmtPct(evalActive?.r.share)} · ${fmtMass(evalActive?.r.mass)})`, shape: rShape, color: '#14634c' },
+    ];
+    for (const p of panels) {
+      drawCells(ctx, p.shape, part, p.ox, topY, cw, ch, p.color);
+      ctx.save();
+      ctx.setLineDash([5, 3]);
+      ctx.strokeStyle = '#606872';
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(p.ox, topY, halfW, halfH);
+      ctx.restore();
+      ctx.fillStyle = p.color;
+      ctx.font = '600 15px Barlow, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.title, p.ox + halfW / 2, topY - 12);
+    }
+    ctx.restore();
+    el('pin-layer').hidden = true;
+    return;
+  }
+
+  el('pin-layer').hidden = false;
   const cellW = boxW / part.nx;
   const cellH = boxH / part.ny;
 
@@ -216,49 +316,56 @@ function drawCanvas(evalActive) {
   }
   ctx.stroke();
 
-  // Pick nearest shapes from current curve
-  const rShape = pickShape(curve, evalActive?.r.share)?.design;
-  const vShape = pickShape(curve, evalActive?.v.share)?.design;
-
-  // Draw virgin background wash + outline when showing virgin or overlay
-  if (vShape && (state.view === 'overlay' || state.view === 'virgin')) {
-    ctx.fillStyle = state.view === 'virgin' ? '#9e520f' : 'rgba(158, 82, 15, 0.20)';
-    for (let ex = 0; ex < part.nx; ex++) {
-      for (let ey = 0; ey < part.ny; ey++) {
-        if (vShape[ex * part.ny + ey]) {
-          ctx.fillRect(padX + ex * cellW, padY + ey * cellH, Math.ceil(cellW), Math.ceil(cellH));
-        }
-      }
+  if (state.view === 'overlay') {
+    if (vShape) {
+      drawCells(ctx, vShape, part, padX, padY, cellW, cellH, 'rgba(158, 82, 15, 0.24)');
     }
-    if (state.view === 'overlay') {
-      ctx.strokeStyle = '#9e520f';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
+    if (rShape && vShape) {
+      ctx.fillStyle = 'rgba(20, 99, 76, 0.80)';
       for (let ex = 0; ex < part.nx; ex++) {
         for (let ey = 0; ey < part.ny; ey++) {
           const idx = ex * part.ny + ey;
-          if (!vShape[idx]) continue;
-          const x0 = padX + ex * cellW, y0 = padY + ey * cellH;
-          if (ex === 0 || !vShape[(ex - 1) * part.ny + ey]) { ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + cellH); }
-          if (ex === part.nx - 1 || !vShape[(ex + 1) * part.ny + ey]) { ctx.moveTo(x0 + cellW, y0); ctx.lineTo(x0 + cellW, y0 + cellH); }
-          if (ey === 0 || !vShape[ex * part.ny + ey - 1]) { ctx.moveTo(x0, y0); ctx.lineTo(x0 + cellW, y0); }
-          if (ey === part.ny - 1 || !vShape[ex * part.ny + ey + 1]) { ctx.moveTo(x0, y0 + cellH); ctx.lineTo(x0 + cellW, y0 + cellH); }
-        }
-      }
-      ctx.stroke();
-    }
-  }
-
-  // Draw recycled silhouette
-  if (rShape && (state.view === 'overlay' || state.view === 'recycled')) {
-    ctx.fillStyle = state.view === 'overlay' ? 'rgba(20, 99, 76, 0.84)' : '#14634c';
-    for (let ex = 0; ex < part.nx; ex++) {
-      for (let ey = 0; ey < part.ny; ey++) {
-        if (rShape[ex * part.ny + ey]) {
+          if (!rShape[idx]) continue;
+          ctx.fillStyle = vShape[idx] ? 'rgba(20, 99, 76, 0.80)' : 'rgba(30, 142, 104, 0.94)';
           ctx.fillRect(padX + ex * cellW, padY + ey * cellH, Math.ceil(cellW), Math.ceil(cellH));
         }
       }
+      drawPerimeter(ctx, vShape, part, padX, padY, cellW, cellH, '#9e520f', 2);
+    } else if (rShape) {
+      drawCells(ctx, rShape, part, padX, padY, cellW, cellH, 'rgba(20, 99, 76, 0.84)');
     }
+  } else if (state.view === 'virgin') {
+    drawCells(ctx, vShape, part, padX, padY, cellW, cellH, '#9e520f');
+  } else if (state.view === 'recycled') {
+    drawCells(ctx, rShape, part, padX, padY, cellW, cellH, '#14634c');
+  }
+  ctx.restore();
+
+  if (solvingCustom) {
+    ctx.fillStyle = 'rgba(245, 243, 238, 0.88)';
+    ctx.fillRect(padX + 16, padY + 14, 320, 40);
+    ctx.strokeStyle = '#171b20';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(padX + 16, padY + 14, 320, 40);
+    ctx.fillStyle = '#171b20';
+    ctx.font = '600 14px Barlow, sans-serif';
+    ctx.textAlign = 'left';
+    const pct = Math.round(solveProgress * 100);
+    ctx.fillText(`Solving moved pins (${pct}%) — previous layout dimmed`, padX + 26, padY + 34);
+    ctx.fillStyle = '#14634c';
+    ctx.fillRect(padX + 16, padY + 50, Math.round(320 * solveProgress), 4);
+  } else if (evalActive && evalActive.v.mass != null && evalActive.r.mass != null) {
+    const diffPct = ((evalActive.r.mass - evalActive.v.mass) / evalActive.v.mass) * 100;
+    const sign = diffPct >= 0 ? '+' : '';
+    const msg = `Virgin ${fmtMass(evalActive.v.mass)} vs Recycled ${fmtMass(evalActive.r.mass)} (${sign}${diffPct.toFixed(1)}% mass)`;
+    ctx.font = '600 13px Barlow, sans-serif';
+    const tw = Math.min(boxW - 12, ctx.measureText(msg).width + 20);
+    const bx = padX + boxW - tw;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+    ctx.fillRect(bx, padY + boxH - 26, tw, 24);
+    ctx.fillStyle = '#171b20';
+    ctx.textAlign = 'right';
+    ctx.fillText(msg, padX + boxW - 10, padY + boxH - 10);
   }
 
   // Dashed bounding box + dimension callouts
@@ -454,12 +561,14 @@ function renderMaterialCards(evals) {
     const vPct = v.co2 != null ? (v.co2 / maxCo2) * 100 : 0;
     const rPct = r.co2 != null ? (r.co2 / maxCo2) * 100 : 0;
 
+    const metalWarn = mat.kind === 'metal' ? ' · Stiffness screen only (strength/buckling not checked)' : '';
+
     btn.innerHTML = `
       <div class="mat-top">
         <span class="mat-name">${mat.name} (${loadSpec.thickness} mm plate)</span>
         <span class="mat-stamp ${stampWarn ? 'warn' : ''}">${stampText}</span>
       </div>
-      <div class="mat-what">${mat.what}</div>
+      <div class="mat-what">${mat.what}${metalWarn}</div>
       <div class="bar-row">
         <span>Virgin</span>
         <div class="bar-track"><div class="bar-fill-v" style="width:${vPct.toFixed(1)}%"></div></div>
@@ -529,8 +638,11 @@ function renderAll() {
   document.querySelectorAll('[data-rule]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rule === state.rule)));
 
   drawCanvas(active);
+  const stack = el('material-cards');
+  stack.classList.toggle('updating', solvingCustom);
+  stack.setAttribute('aria-busy', String(solvingCustom));
   if (!active) {
-    el('material-cards').textContent = 'Material comparisons require a complete layout. See the solver status by the diagram.';
+    stack.textContent = 'Material comparisons require a complete layout. See the solver status by the diagram.';
     el('active-detail').replaceChildren();
     return;
   }
@@ -621,8 +733,8 @@ function renderReports(resultsData, validationData) {
     </div>
     <div class="summary-card">
       <h3>What breaks the simple rule</h3>
-      <div class="summary-big">+140% to +964%</div>
-      <p>Near the discrete point where thin sections can disconnect (footbridge recycled PP at 29.4% fill, or thin metals at 12&ndash;24% fill), direct checks found deflections far above the requested limit. Treat the sizes as estimates.</p>
+      <div class="summary-big">Discrete 0/1 truss jumps</div>
+      <p>Near the point where thin sections can disconnect (footbridge recycled PP at 29.4% fill, or thin metals at 12&ndash;24% fill), direct checks showed deflections +140% to +964% above the requested limit. Treat thin sizes as estimates.</p>
     </div>
   `;
 

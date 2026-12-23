@@ -55,15 +55,20 @@ def run():
             }''')
             assert distinct >= 3, f'Canvas appears blank (distinct samples={distinct})'
 
-            # Select HDPE first for showcase (or keep PP default? PP default shows thinner green inside amber virgin)
+            # Default is now HDPE (showing larger recycled silhouette!)
             page.screenshot(path=str(DOCS / 'screenshot.png'))
-            page.screenshot(path=str(OUT / 'desk-pp.png'))
+            page.screenshot(path=str(OUT / 'desk-hdpe.png'))
 
-            # Test HDPE card click (where recycled uses more area than virgin!)
+            # Test Side-by-side split view and PP card click
+            page.locator('[data-view="split"]').click()
+            page.screenshot(path=str(OUT / 'desk-split.png'))
+            page.locator('[data-view="overlay"]').click()
+            page.locator('[data-material="pp"]').click()
+            assert 'PP' in page.locator('#part-spec').inner_text()
+            page.screenshot(path=str(OUT / 'desk-pp.png'))
             page.locator('[data-material="hdpe"]').click()
             spec_hdpe = page.locator('#part-spec').inner_text()
             assert 'HDPE' in spec_hdpe
-            page.screenshot(path=str(OUT / 'desk-hdpe.png'))
 
             # Toggle shared carbon rule
             page.locator('[data-rule="shared"]').click()
@@ -87,7 +92,8 @@ def run():
             pin.focus()
             assert '210 / 210' in page.locator('#findings-summary').inner_text()
             page.keyboard.press('ArrowLeft')
-            assert page.locator('.mat-card').count() == 0
+            page.wait_for_selector('.cards-stack.updating', timeout=5000)
+            assert page.locator('.mat-card').count() == 4
             page.wait_for_function("document.getElementById('solve-status').textContent.includes('Carving')", timeout=60000)
             # Move onto support 1 while the worker is running. No old job may publish.
             pin.evaluate("""p => { for(let i=0;i<11;i++) p.dispatchEvent(new KeyboardEvent(
@@ -106,17 +112,17 @@ def run():
             page.locator('#reset-pins').click()
             assert 'Loaded precomputed' in page.locator('#solve-status').inner_text()
 
-            # Mobile 320px and 375px checks
-            for vw in (320, 375):
-                mctx = browser.new_context(viewport={'width': vw, 'height': 740})
+            # Mobile 320px, 375px and 390px checks
+            for vw in (320, 375, 390):
+                mctx = browser.new_context(viewport={'width': vw, 'height': 844 if vw == 390 else 740})
                 mpage = mctx.new_page()
                 mpage.on('pageerror', lambda e: errors.append(f'mobile {vw} pageerror: {e}'))
                 mpage.goto(url, wait_until='networkidle')
                 mpage.wait_for_selector('.mat-card', timeout=10000)
                 mov = mpage.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
                 assert mov <= 0, f'Mobile {vw}px overflow: {mov}px'
-                if vw == 320:
-                    mpage.screenshot(path=str(OUT / 'phone-320.png'))
+                if vw in (320, 390):
+                    mpage.screenshot(path=str(OUT / f'phone-{vw}.png'))
                 mctx.close()
 
             ctx.close()
