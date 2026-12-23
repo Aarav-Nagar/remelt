@@ -99,7 +99,7 @@
       <aside class="materials-col" id="materials-panel" aria-label="Material sample cards">
         <div class="panel-head">
           <h2>Material sample cards</h2>
-          <p class="panel-note">Select a material to inspect its silhouette. Each uses a realistic plate thickness for that material, so compare recycled vs virgin within each card rather than across cards.</p>
+          <p class="panel-note">Compare the two grades within a card. The drawing shows a nearby sample. Fill and carbon are estimates between samples. Check the actual part before building.</p>
         </div>
         <div class="cards-stack" id="material-cards"></div>
       </aside>
@@ -107,9 +107,9 @@
 
     <section class="report-section" id="findings-section" aria-labelledby="findings-heading">
       <div class="section-head">
-        <p class="eyebrow">PRE-REGISTERED COMPARISON</p>
-        <h2 id="findings-heading">Findings across 594 parameter combinations &amp; 1,961 PP sheet pairings</h2>
-        <p class="section-lead">Before running the comparison, we locked three parts, four materials, both carbon rules, and the full uncertainty intervals in <a href="https://github.com/Aarav-Nagar/remelt/blob/main/ANALYSIS.md" target="_blank" rel="noopener">ANALYSIS.md</a>.</p>
+        <p class="eyebrow">STUDY AT DEFAULT LOADS</p>
+        <h2 id="findings-heading">Findings across 210 distinct combinations &amp; 1,961 PP sheet pairings</h2>
+        <p class="section-lead">The three parts, four materials, two carbon rules and input ranges were specified before the run in <a href="https://github.com/Aarav-Nagar/remelt/blob/main/ANALYSIS.md" target="_blank" rel="noopener">ANALYSIS.md</a>.</p>
       </div>
 
       <div class="summary-grid" id="findings-summary"></div>
@@ -153,7 +153,7 @@
           <h3>What this cannot say</h3>
           <ul>
             <li><strong>2D linear elasticity only:</strong> no yield stress, fatigue, creep under sustained load, UV weathering, or fastener tear-out.</li>
-            <li><strong>Thin plate buckling omitted:</strong> 1.5&ndash;8 mm steel and aluminium webs would buckle out-of-plane before pure planar deflection governs.</li>
+            <li><strong>Thin plate buckling omitted:</strong> 1.5&ndash;8 mm steel and aluminium webs may buckle out of plane.</li>
             <li><strong>No cross-material ranking:</strong> plastics and metals use different plate thicknesses (e.g., 12 mm PP vs 1.5 mm steel).</li>
             <li><strong>Scrap accounting matters:</strong> IAI&apos;s 0.6 t CO2e/t aluminium figure covers recycling process emissions only; DNV-checked Hydro CIRCAL (&ge;75% post-consumer scrap) averages 1.9 t CO2e/t.</li>
             <li><strong>Research &amp; educational model:</strong> not stamped or rated for real safety-critical hardware.</li>
@@ -162,10 +162,10 @@
         <div class="limits-box">
           <h3>How the solver &amp; data work</h3>
           <ul>
-            <li>Plane-stress Q4 elements (Poisson ratio &nu; = 0.3) solved via a custom banded Cholesky solver in JavaScript (`docs/js/fem.js`).</li>
-            <li>SIMP topology optimisation (`p = 3`, density filter `r_min = 1.8` elements) following Sigmund (2001) and Andreassen et al. (2011), cross-checked against a Python transcription of `top88.m`.</li>
-            <li>Monotone compliance envelope over 14 hardened solid-or-empty volume shares (`10%` to `100%`), preserving solid bosses at the load and supports.</li>
-            <li>Code &amp; analysis: written at Aarav Nagar&apos;s request using Claude Code (Anthropic) and Gemini in Antigravity, with every benchmark verified locally.</li>
+            <li>Plane-stress Q4 elements (Poisson ratio &nu; = 0.3) solved via a custom banded Cholesky solver in JavaScript (<code>docs/js/fem.js</code>).</li>
+            <li>SIMP topology optimisation (<code>p = 3</code>, density filter <code>r_min = 1.8</code> elements) following Sigmund (2001) and Andreassen et al. (2011), cross-checked against a Python transcription of <code>top88.m</code>.</li>
+            <li>Monotone compliance envelope over 14 hardened solid-or-empty volume shares (<code>10%</code> to <code>100%</code>), preserving solid bosses at the load and supports.</li>
+            <li>AI disclosure &mdash; At Aarav Nagar&apos;s request, Claude Code, Gemini in Antigravity and OpenAI Codex helped develop the software, analysis, tests, write-up and demo. The demo uses a synthetic voice.</li>
           </ul>
         </div>
       </div>

@@ -44,12 +44,12 @@ function currentPart() {
 }
 
 function currentCurve() {
-  return state.customActive && customCurve ? customCurve : state.curves[state.partId];
+  return state.customActive ? customCurve : state.curves[state.partId];
 }
 
 function pickShape(curve, share) {
   if (!curve || !curve.length) return null;
-  if (share == null) return curve[curve.length - 1];
+  if (share == null) return null;
   let best = curve[0];
   let bestDist = Math.abs(curve[0].share - share);
   for (const row of curve) {
@@ -71,7 +71,7 @@ function evalMaterial(curve, part, matKey) {
   const { cv, cr } = carbonPair(mat, state.rule);
   const v = size(curve, part, loadSpec, mat.virgin.modulus.typ, mat.virgin.density.typ, cv);
   const r = size(curve, part, loadSpec, mat.recycled.modulus.typ, mat.recycled.density.typ, cr);
-  const full = compare(curve, part, loadSpec, mat);
+  const full = compare(curve, part, loadSpec, mat, { distinct: true });
   const be = breakEven(curve, part, loadSpec, mat, state.rule);
   const pp = mat.virgin.sheets ? pairings(curve, part, loadSpec, mat, state.rule) : null;
   return { matKey, mat, loadSpec, v, r, full, be, pp };
@@ -87,9 +87,19 @@ function setStatus(msg, warn = false) {
   node.classList.toggle('warn', warn);
 }
 
-function initWorker() {
+function cancelSolve() {
+  clearTimeout(dragTimer);
+  state.jobId++;
   if (worker) worker.terminate();
+  worker = null;
+  customCurve = null;
+}
+
+function initWorker() {
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  worker.onerror = () => {
+    setStatus('Could not start the solver. Reset the pins or reload the page.', true);
+  };
   worker.onmessage = ({ data }) => {
     if (data.jobId !== state.jobId) return;
     if (data.type === 'invalid') {
@@ -100,16 +110,14 @@ function initWorker() {
       setStatus(`Carving custom layout (${data.stepIndex}/${data.totalSteps}, ${Math.round(data.share * 100)}% fill, iter ${data.iterations})…`);
       return;
     }
-    if (data.type === 'partial' || data.type === 'done') {
+    if (data.type === 'done') {
       customCurve = data.curve.map(d => ({
         share: d.share,
         c: d.c,
         design: d.design instanceof Uint8Array ? d.design : new Uint8Array(d.design),
       }));
       renderAll();
-      if (data.type === 'done') {
-        setStatus(`Solved custom pins across ${data.curve.length} fills. Drag pins anytime to test another layout.`);
-      }
+      setStatus(`Solved custom pins at 6 fills. ${data.curve.length} points on the stiffness curve.`);
     }
     if (data.type === 'error') {
       setStatus(`Could not solve this layout (${data.message}). Try placing supports on opposite ends or edges.`, true);
@@ -118,14 +126,14 @@ function initWorker() {
 }
 
 function scheduleCustomSolve() {
-  clearTimeout(dragTimer);
+  cancelSolve();
+  state.customActive = true;
+  renderAll();
   const part = currentPart();
   if (loadOnSupport(part, state.load, state.supports)) {
     setStatus('Load sits right on a support — move the load or support pin apart.', true);
     return;
   }
-  state.customActive = true;
-  state.jobId++;
   const jobId = state.jobId;
   setStatus('Queuing live SIMP solve in browser worker…');
   dragTimer = setTimeout(() => {
@@ -161,8 +169,7 @@ function selectPart(id) {
   state.load = { ...part.load };
   state.supports = part.supports.map(s => ({ ...s }));
   state.customActive = false;
-  customCurve = null;
-  state.jobId++;
+  cancelSolve();
   const fs = el('force-slider');
   fs.min = part.forceRange[0]; fs.max = part.forceRange[1]; fs.step = part.forceRange[2]; fs.value = state.force;
   const ls = el('limit-slider');
@@ -210,8 +217,8 @@ function drawCanvas(evalActive) {
   ctx.stroke();
 
   // Pick nearest shapes from current curve
-  const rShape = pickShape(curve, evalActive.r.share)?.design;
-  const vShape = pickShape(curve, evalActive.v.share)?.design;
+  const rShape = pickShape(curve, evalActive?.r.share)?.design;
+  const vShape = pickShape(curve, evalActive?.v.share)?.design;
 
   // Draw virgin background wash + outline when showing virgin or overlay
   if (vShape && (state.view === 'overlay' || state.view === 'virgin')) {
@@ -352,6 +359,7 @@ function syncPins(canvas, part, geom) {
         const rect = canvas.getBoundingClientRect();
         const move = ev => {
           const p = currentPart();
+          const geom = canvasGeometry(canvas, p);
           const cx = ((ev.clientX - rect.left) / rect.width) * geom.w;
           const cy = ((ev.clientY - rect.top) / rect.height) * geom.h;
           const gx = ((cx - geom.padX) / geom.boxW) * p.nx;
@@ -386,7 +394,6 @@ function syncPins(canvas, part, geom) {
         x: Math.max(0, Math.min(p.nx, nx)),
         y: Math.max(0, Math.min(p.ny, ny)),
       };
-      renderCanvasOnly();
       scheduleCustomSolve();
     }));
 
@@ -397,7 +404,6 @@ function syncPins(canvas, part, geom) {
           ? snapSupportToBoundary(p, cur.x + dx, cur.y + dy)
           : snapSupportToBoundary(p, gx, gy);
         state.supports[idx] = { ...cur, ...next };
-        renderCanvasOnly();
         scheduleCustomSolve();
       }));
     });
@@ -436,9 +442,11 @@ function renderMaterialCards(evals) {
         stampText = `${pct.toFixed(1)}% less carbon`;
         stampWarn = false;
       } else {
-        stampText = `Virgin ${(-pct).toFixed(1)}% less`;
+        stampText = `${(-pct).toFixed(1)}% more carbon`;
       }
-    } else if (r.co2 != null && v.co2 == null) {
+    } else if (v.co2 != null) {
+      stampText = 'Only virgin fits';
+    } else if (r.co2 != null) {
       stampText = 'Only recycled fits';
       stampWarn = false;
     }
@@ -474,7 +482,7 @@ function renderMaterialCards(evals) {
 function renderActiveDetail(active) {
   const { mat, loadSpec, v, r, full, be, pp } = active;
   const sub = full.byRule[state.rule];
-  const beText = be == null ? 'Cannot win at any stiffness' : `${Math.round(be).toLocaleString()} MPa`;
+  const beText = be == null ? 'No threshold for this load' : `${Math.round(be).toLocaleString()} MPa`;
   const ppText = pp ? `${pp.recycled} / ${pp.total} pairings (${((pp.recycled / pp.total) * 100).toFixed(1)}%)` : `${sub.recycled} / ${sub.total} range combos`;
 
   el('active-detail').innerHTML = `
@@ -496,37 +504,36 @@ function renderActiveDetail(active) {
     <div class="metric-box">
       <div class="metric-k">${pp ? 'All 53 x 37 PP sheets' : 'Range check (' + state.rule + ')'}</div>
       <div class="metric-v">${ppText}</div>
-      <div class="metric-sub">Cut-off vs shared uncertainty check</div>
+      <div class="metric-sub">Recycled wins under the selected rule</div>
     </div>
   `;
-}
-
-function renderCanvasOnly() {
-  const part = currentPart();
-  const evals = MAT_IDS.map(k => evalMaterial(currentCurve(), part, k));
-  const active = evals.find(e => e.matKey === state.materialId) || evals[0];
-  drawCanvas(active);
 }
 
 function renderAll() {
   const part = currentPart();
   const curve = currentCurve();
-  const evals = MAT_IDS.map(k => evalMaterial(curve, part, k));
-  const active = evals.find(e => e.matKey === state.materialId) || evals[0];
+  const evals = curve ? MAT_IDS.map(k => evalMaterial(curve, part, k)) : [];
+  const active = evals.find(e => e.matKey === state.materialId);
+  const mat = MATERIALS[state.materialId];
 
   renderTabs();
   el('part-title').textContent = part.name;
-  el('part-spec').textContent = `${part.w} \u00d7 ${part.h} mm box \u00b7 ${active.loadSpec.thickness} mm ${active.mat.short} plate \u00b7 ${state.force} N load \u00b7 ${state.limit.toFixed(2)} mm limit`;
+  el('part-spec').textContent = `${part.w} \u00d7 ${part.h} mm box \u00b7 ${part.thickness[state.materialId]} mm ${mat.short} plate \u00b7 ${state.force} N load \u00b7 ${state.limit.toFixed(2)} mm limit`;
   el('part-story').textContent = part.story;
   el('force-out').textContent = `${state.force} N`;
   el('limit-out').textContent = `${state.limit.toFixed(2)} mm`;
-  el('leg-recycled-label').textContent = `${active.mat.short} ${fmtPct(active.r.share)}`;
-  el('leg-virgin-label').textContent = `${active.mat.short} ${fmtPct(active.v.share)}`;
+  el('leg-recycled-label').textContent = `${mat.short} ${fmtPct(active?.r.share)}`;
+  el('leg-virgin-label').textContent = `${mat.short} ${fmtPct(active?.v.share)}`;
 
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
   document.querySelectorAll('[data-rule]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rule === state.rule)));
 
   drawCanvas(active);
+  if (!active) {
+    el('material-cards').textContent = 'Material comparisons require a complete layout. See the solver status by the diagram.';
+    el('active-detail').replaceChildren();
+    return;
+  }
   renderMaterialCards(evals);
   renderActiveDetail(active);
 }
@@ -588,9 +595,14 @@ function drawPpStrip(resultsData) {
 
 function renderReports(resultsData, validationData) {
   let recWins = 0, totalRuns = 0;
+  const tallies = {};
   for (const id of PART_IDS) {
+    const part = PARTS[id];
+    tallies[id] = {};
     for (const m of MAT_IDS) {
-      const t = resultsData[id].materials[m].tally;
+      const load = { force: part.force, limit: part.limit, thickness: part.thickness[m] };
+      const t = compare(resultsData[id].curve, part, load, MATERIALS[m], { distinct: true }).tally;
+      tallies[id][m] = t;
       recWins += t.recycled;
       totalRuns += t.total;
     }
@@ -598,19 +610,19 @@ function renderReports(resultsData, validationData) {
 
   el('findings-summary').innerHTML = `
     <div class="summary-card">
-      <h3>Pre-registered range tally</h3>
+      <h3>Distinct input combinations</h3>
       <div class="summary-big">${recWins} / ${totalRuns} recycled wins</div>
-      <p>Across all 3 parts, all 4 materials, low-to-high stiffness/density ranges, and both cut-off and shared carbon rules, virgin never wins cleanly once.</p>
+      <p>The original 594 rows repeat identical metal stiffness values. Counting each combination once gives these results for the three default parts.</p>
     </div>
     <div class="summary-card">
       <h3>Why softer HDPE still wins</h3>
       <div class="summary-big">-67.6% carbon</div>
-      <p>Recycled HDPE is ~7% softer (926.5 vs 998.5 MPa) and needs 9.3% more mass on the shelf bracket (206.7 g vs 189.1 g), yet its lower resin footprint wins by 3x.</p>
+      <p>The estimated recycled HDPE bracket weighs 206.7 g, up 9.3% from 189.1 g. Under cut-off accounting, the estimated footprint falls from 0.357 to 0.116 kg CO₂e.</p>
     </div>
     <div class="summary-card">
       <h3>What breaks the simple rule</h3>
       <div class="summary-big">+140% to +964%</div>
-      <p>Near the discrete 0/1 truss connectivity jump (footbridge recycled PP at 29.4% fill, or thin metals at 12&ndash;24% fill), re-optimising directly differs sharply from log-log interpolation.</p>
+      <p>Near the discrete point where thin sections can disconnect (footbridge recycled PP at 29.4% fill, or thin metals at 12&ndash;24% fill), direct checks found deflections far above the requested limit. Treat the sizes as estimates.</p>
     </div>
   `;
 
@@ -650,13 +662,13 @@ function renderReports(resultsData, validationData) {
         <td>${d.shapeRatio.toFixed(3)}</td>
         <td>${d.thicknessRule.toFixed(3)}</td>
         <td>${Math.round(d.breakEven).toLocaleString()} / ${Math.round(d.breakEvenShared).toLocaleString()} MPa</td>
-        <td>${d.tally.recycled}/${d.tally.total}</td>
+        <td>${tallies[id][m].recycled}/${tallies[id][m].total}</td>
       </tr>`);
     }
   }
   el('study-table-wrap').innerHTML = `
     <table>
-      <thead><tr><th>Part</th><th>Material</th><th>Virgin (fill / CO2e)</th><th>Recycled (fill / CO2e)</th><th>Shape ratio</th><th>Thickness rule</th><th>Break-even (cut / shared)</th><th>Recycled tally</th></tr></thead>
+      <thead><tr><th>Part</th><th>Material</th><th>Virgin (fill / CO2e)</th><th>Recycled (fill / CO2e)</th><th>Shape ratio</th><th>Thickness rule</th><th>Break-even (cut / shared)</th><th>Distinct recycled wins / cases</th></tr></thead>
       <tbody>${rowsHtml.join('')}</tbody>
     </table>
   `;

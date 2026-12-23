@@ -1,35 +1,29 @@
-# Second Life — Devpost Submission Copy
+## Why compare a whole bracket?
 
-## Project Name
-Second Life
+A carbon label usually gives a figure per kilogram. A shelf needs a bracket that holds a load without bending too far. What if choosing the lower-carbon plastic means buying more kilograms of it?
 
-## Elevator Pitch (< 140 chars)
-Compare virgin and recycled plastics or metals carved to the same bending limit using live browser finite-element topology optimisation.
+## Try the shelf bracket
 
-## Inspiration
-Recycled plastic is often softer than virgin resin, so people wonder whether needing a thicker or heavier part cancels out the carbon savings from recycling. Rather than guessing from rules of thumb, Second Life solves the actual shape of the part for both materials under the exact same stiffness constraint.
+Open [Second Life](https://aarav-nagar.github.io/remelt/) and choose high-density polyethylene (HDPE). The two grades have the same 200 N load, 12 mm plate thickness and 0.60 mm deflection limit. In this example, the recycled grade is softer. The model puts more plastic around the load path.
 
-## What it does
-- Runs a real 2D plane-stress Q4 finite-element solver and SIMP topology optimiser directly in the browser (plus precomputed 14-point compliance curves for instant loading).
-- Compares **virgin vs recycled** polypropylene (PP), high-density polyethylene (HDPE), Aluminium 6061, and structural steel across three parts: a 240 x 160 mm shelf bracket, a 400 x 120 mm bike rack arm, and a 3,000 x 500 mm footbridge beam.
-- Lets you drag the load and support pins right on the drafting plate, change force and deflection limits, and toggle between **cut-off ("scrap comes free")** and **open-loop shared** carbon accounting rules.
-- Reports the full pre-registered uncertainty sweep (`594` combinations) plus all `1,961` pairings of 53 recycled and 37 virgin PP data sheets from Stoll & Sängerlaub (2021).
+The estimate goes from **189.1 to 206.7 grams**. Even with 9.3% more mass, estimated production emissions fall from **0.357 to 0.116 kg CO₂e**. That 67.6% saving assumes scrap carries no emissions from its first use. Switch to shared accounting and the saving falls to about 29%.
 
-## Key findings
-- **Recycled wins 594 / 594 pre-registered combinations:** Even when recycled HDPE is ~7% softer (`926.5` vs `998.5 MPa`) and uses `9.3%` more mass (`206.7 g` vs `189.1 g` on the shelf bracket), its lower resin footprint cuts part emissions by **`67.6%`** (`0.116` vs `0.357 kg CO2e`) under cut-off accounting.
-- **Unrestricted 53 x 37 PP sheet matrix:** Recycled PP beats virgin in **`97.5%–98.1%`** of pairings under cut-off (`1,912–1,924` of `1,961`) and **`85.6%–88.2%`** under shared accounting. Virgin wins only when a weak `223–625 MPa` recycled batch meets a stiff `2,300–2,500 MPa` virgin sheet.
-- **Where sparse interpolation breaks:** Re-optimising at the exact target fill stays within `1.3%` on well-connected plastic trusses, but spikes (`+140%` on bridge PP, `>500%` on thin metal plates) near discrete `0/1` truss connectivity transitions — showing why live re-optimisation matters.
+Drag the red load pin or move a support. A browser worker calculates new shapes. Switch materials or tighten the bending limit to see what changes.
 
-## How we built it
-- Custom banded Cholesky finite-element solver (`docs/js/fem.js`) and density-filtered SIMP topology optimiser (`docs/js/topopt.js`, following Sigmund 2001 & Andreassen et al. 2011) running in pure ES modules and a Web Worker.
-- Validated against published MBB benchmarks (`202.739` vs `202.7`, `0.019%` diff at `150x50`; `203.922` vs `203.92`, `0.0009%` diff at `180x60`) and Timoshenko beam hand calculation (`-0.53%` at `160x40`).
-- Zero build step, static `/docs` site on GitHub Pages with offline bundled Barlow fonts.
+## How it works
 
-## Limits & honesty
-- 2D linear elasticity only: omits buckling (especially on thin 1.5–8 mm metal plates), yield failure, creep, fatigue, weathering and print anisotropy.
-- Different materials use different plate thicknesses, so results compare virgin vs recycled within each material rather than ranking steel against plastic.
-- Built at Aarav Nagar's request with coding/verification help from Claude Code and Gemini (Antigravity). Demo video voice is computer-generated (Piper TTS). No external user testing was claimed or run.
+A JavaScript finite-element solver divides the plate into small squares. Topology optimisation redistributes material to resist bending, then a second calculation checks the solid-or-empty shape. The tool estimates the required fill between sampled designs and multiplies the resulting mass by a published production factor.
 
-## Links
-- Live app: https://aarav-nagar.github.io/remelt/
-- Source & pre-registered study: https://github.com/Aarav-Nagar/remelt
+The [study plan](https://github.com/Aarav-Nagar/remelt/blob/main/ANALYSIS.md) fixed three parts, four materials and two accounting rules before the comparison. Recycled grades had the smaller estimated footprint in 210 distinct combinations. The 594 raw rows include repeated metal stiffness values.
+
+## Where the simple answer breaks
+
+Using every pairing of 53 recycled and 37 virgin polypropylene data sheets changes the answer. On the bracket, recycled wins 1,912 of 1,961 pairings under cut-off accounting and 1,678 under shared accounting. The sheets do not identify every filler or grade. A designer needs the actual supplier's data.
+
+The solver matched two published beam benchmarks to within 0.02%, but drawing a smooth curve between designs was harder. With one sparse footbridge shape, a direct calculation exceeded the allowed deflection by 140%. A few missing squares can disconnect a load path. For that reason the app distinguishes sampled drawings from estimates and shows the failed checks alongside the successes.
+
+This is a material screening tool for students and early design discussions. A real part needs physical testing and checks for strength, buckling, fatigue, creep and manufacturing.
+
+## Sources and AI disclosure
+
+The [full results](https://github.com/Aarav-Nagar/remelt/blob/main/FINDINGS.md) and [source list](https://github.com/Aarav-Nagar/remelt/blob/main/docs/js/materials.js) cover the published material data and the methods of Sigmund and Andreassen et al. At Aarav Nagar's request, Claude Code, Gemini in Antigravity and OpenAI Codex helped develop the software, run tests, analyse results and prepare this write-up and demo. Piper provides the synthetic narration.

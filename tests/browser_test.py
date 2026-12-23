@@ -85,8 +85,22 @@ def run():
             page.locator('[data-part="bracket"]').click()
             pin = page.locator('.pin-load')
             pin.focus()
+            assert '210 / 210' in page.locator('#findings-summary').inner_text()
             page.keyboard.press('ArrowLeft')
-            page.wait_for_function("document.getElementById('solve-status').textContent.includes('Solved custom pins')", timeout=20000)
+            assert page.locator('.mat-card').count() == 0
+            page.wait_for_function("document.getElementById('solve-status').textContent.includes('Carving')", timeout=60000)
+            # Move onto support 1 while the worker is running. No old job may publish.
+            pin.evaluate("""p => { for(let i=0;i<11;i++) p.dispatchEvent(new KeyboardEvent(
+                'keydown',{key:'ArrowLeft',shiftKey:true,bubbles:true})); }""")
+            assert 'on a support' in page.locator('#solve-status').inner_text()
+            assert page.locator('.mat-card').count() == 0
+            page.locator('#reset-pins').click()
+            assert page.locator('.mat-card').count() == 4
+            started = time.monotonic()
+            pin.press('ArrowLeft')
+            page.wait_for_function("document.getElementById('solve-status').textContent.includes('Solved custom pins')", timeout=120000)
+            print(f'Completed six custom fills in {time.monotonic()-started:.1f}s')
+            assert page.locator('.mat-card').count() == 4
 
             # Reset pins
             page.locator('#reset-pins').click()

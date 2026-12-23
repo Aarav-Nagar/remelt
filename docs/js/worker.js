@@ -44,18 +44,6 @@ self.onmessage = ({ data }) => {
       const design = harden(x, share, problem.solid);
       const c = analyse(problem, design);
       trials.push({ share, c, design });
-      const partial = envelope(trials).map(t => ({
-        share: t.share,
-        c: t.c,
-        design: t.design,
-      }));
-      self.postMessage({
-        type: 'partial',
-        jobId,
-        stepIndex: i + 1,
-        totalSteps: CUSTOM_SHARES.length,
-        curve: partial,
-      });
     }
     const finalCurve = envelope(trials).map(t => ({
       share: t.share,

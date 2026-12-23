@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:05,480
+Can a heavier bracket have a smaller carbon footprint?
+
+2
+00:00:05,520 --> 00:00:11,920
+HDPE   •   200 N load   •   0.60 mm bending limit
+
+3
+00:00:11,960 --> 00:00:18,360
+Orange is virgin plastic. Green is recycled.
+
+4
+00:00:18,400 --> 00:00:23,840
+Estimated mass rises from 189.1 g to 206.7 g.
+
+5
+00:00:23,880 --> 00:00:30,880
+Production footprint falls from 0.357 to 0.116 kg CO₂e.
+
+6
+00:00:30,920 --> 00:00:36,600
+Shared accounting cuts the estimated saving to about 29%.
+
+7
+00:00:36,640 --> 00:00:42,160
+The same material needs a different shape when the limit changes.
+
+8
+00:00:42,200 --> 00:00:49,000
+Moving the load starts six fresh calculations. Wait time shortened.
+
+9
+00:00:49,040 --> 00:00:54,080
+Supplier stiffness matters. Try polypropylene.
+
+10
+00:00:54,120 --> 00:01:00,320
+53 recycled grades × 37 virgin grades = 1,961 pairs per part
+
+11
+00:01:00,360 --> 00:01:06,680
+Recycled wins 1,912 pairs under cut-off and 1,678 under shared.
+
+12
+00:01:06,720 --> 00:01:13,440
+Two beam benchmarks agree within 0.02%.
+
+13
+00:01:13,480 --> 00:01:19,200
+The recycled PP bridge check exceeded its limit by 140%.
+
+14
+00:01:19,240 --> 00:01:24,440
+Screen the material first. Test the actual part.
+
+15
+00:01:24,480 --> 00:01:30,880
+Second Life   •   Aarav Nagar   •   AI-assisted build and synthetic narration

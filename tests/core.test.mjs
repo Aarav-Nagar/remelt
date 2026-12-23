@@ -73,6 +73,10 @@ test('sizing interpolation and precomputed results match', () => {
       const load = { force: PARTS[id].force, limit: PARTS[id].limit, thickness: PARTS[id].thickness[key] };
       const cmp = compare(curve, PARTS[id], load, mat);
       assert.equal(cmp.verdict, 'recycled');
+      const unique = compare(curve, PARTS[id], load, mat, { distinct: true });
+      const expected = { pp: 18, hdpe: 36, aluminium: 12, steel: 4 }[key];
+      assert.equal(unique.tally.total, expected, key);
+      assert.equal(unique.tally.recycled, expected);
       assert.equal(cmp.tally.virgin, 0);
       assert.ok(cmp.tally.recycled === cmp.tally.total);
       assert.ok(breakEven(curve, PARTS[id], load, mat, 'cut') < mat.recycled.modulus.typ);
@@ -82,6 +86,8 @@ test('sizing interpolation and precomputed results match', () => {
   const ppBracket = pairings(results.bracket.curve, PARTS.bracket, { force: 200, limit: 0.6, thickness: 12 }, MATERIALS.pp, 'cut');
   assert.equal(ppBracket.total, 53 * 37);
   assert.equal(ppBracket.recycled, 1912);
+  const shared = pairings(results.bracket.curve, PARTS.bracket, { force: 200, limit: 0.6, thickness: 12 }, MATERIALS.pp, 'shared');
+  assert.equal(shared.recycled, 1678);
 });
 
 test('loadOnSupport detects overlapping load and support', () => {

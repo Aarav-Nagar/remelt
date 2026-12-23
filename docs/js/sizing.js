@@ -74,7 +74,10 @@ export function winnerOf(virgin, recycled) {
  * Compare virgin and recycled for one material over every combination of its ranges.
  * @param load {force, limit, thickness}
  */
-export function compare(curve, part, load, material) {
+export function compare(curve, part, load, material, { distinct = false } = {}) {
+  // Preserve the original three-slot study for reproducibility. In the UI count
+  // a fixed modulus once, even if the low, typical and high entries all match.
+  const levels = ({ lo, typ, hi }) => distinct ? new Set([lo, typ, hi]) : [lo, typ, hi];
   const { virgin: v, recycled: r } = material;
   const typical = {
     virgin: size(curve, part, load, v.modulus.typ, v.density.typ, material.carbon.cut.virgin[0]),
@@ -90,8 +93,8 @@ export function compare(curve, part, load, material) {
       // Where the shared rule is worked out from the virgin figure, the two must move together.
       const recycledCarbon = carbon.recycledFrom ? carbon.recycledFrom(cv) : carbon.recycled;
       for (const cr of recycledCarbon) {
-        for (const ev of [v.modulus.lo, v.modulus.typ, v.modulus.hi]) {
-          for (const er of [r.modulus.lo, r.modulus.typ, r.modulus.hi]) {
+        for (const ev of levels(v.modulus)) {
+          for (const er of levels(r.modulus)) {
             for (const dv of new Set([v.density.lo, v.density.hi])) {
               for (const dr of new Set([r.density.lo, r.density.hi])) {
                 const won = winnerOf(size(curve, part, load, ev, dv, cv), size(curve, part, load, er, dr, cr));

@@ -1,0 +1,29 @@
+Could a heavier shelf bracket leave a smaller carbon footprint? Try it in Second Life.
+
+Choose the plastic used in milk jugs. Hold the load and the bending limit constant.
+
+Orange shows new plastic. Green shows recycled plastic. The recycled grade is softer.
+
+So the estimate rises from a hundred and eighty-nine grams to about two hundred and seven.
+
+But recycling this plastic emits much less per kilogram. The estimate falls by about sixty-eight percent.
+
+Give scrap a share of its first life, and the saving shrinks to about twenty-nine percent.
+
+Tighten the bending limit. Watch the web fill in. Loosen it, and the part gets lighter.
+
+A finite element solver tests how the plate bends. Moving the load makes it solve again in the browser.
+
+Now switch to polypropylene. The choice depends on which two grades you buy.
+
+Pairing every published sheet in this sample gives almost two thousand comparisons per part.
+
+For the bracket, the recycled grade wins fewer comparisons when it shares the original emissions.
+
+The solver matched two published beam tests closely. Reading between shapes is less reliable.
+
+One sparse bridge design bent over twice as far as allowed in a direct check.
+
+Use this to choose what to test. A real part still needs a physical check.
+
+The code, sources, failed checks, and details of A I assistance are public.
