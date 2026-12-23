@@ -1,0 +1,866 @@
+{
+ "bracket": {
+  "curve": [
+   {
+    "share": 0.1,
+    "c": 9592.684657351087
+   },
+   {
+    "share": 0.15,
+    "c": 122.02603703632604
+   },
+   {
+    "share": 0.2,
+    "c": 84.62704352066262
+   },
+   {
+    "share": 0.25,
+    "c": 64.22736756176889
+   },
+   {
+    "share": 0.3,
+    "c": 52.895995466930785
+   },
+   {
+    "share": 0.35,
+    "c": 44.67163996273689
+   },
+   {
+    "share": 0.4,
+    "c": 39.070190274096774
+   },
+   {
+    "share": 0.45,
+    "c": 34.62100841884301
+   },
+   {
+    "share": 0.5,
+    "c": 31.198276157863894
+   },
+   {
+    "share": 0.55,
+    "c": 28.39297731002176
+   },
+   {
+    "share": 0.6,
+    "c": 26.237231143321416
+   },
+   {
+    "share": 0.7,
+    "c": 23.10664382246756
+   },
+   {
+    "share": 0.85,
+    "c": 20.379746570524915
+   },
+   {
+    "share": 1,
+    "c": 19.99996796946843
+   }
+  ],
+  "materials": {
+   "pp": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.37756282631544097,
+      "index": 6,
+      "mass": 0.15658285532953967,
+      "co2": 0.288112453806353,
+      "bend": 0.6000000000000001
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.3106907671322829,
+      "index": 5,
+      "mass": 0.13099716952751872,
+      "co2": 0.06942849984958492,
+      "bend": 0.6
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 18,
+     "virgin": 0,
+     "neither": 0,
+     "total": 18
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 9,
+      "virgin": 0,
+      "neither": 0,
+      "total": 9
+     },
+     "shared": {
+      "recycled": 9,
+      "virgin": 0,
+      "neither": 0,
+      "total": 9
+     }
+    },
+    "breakEven": 555.5546658185675,
+    "breakEvenShared": 752.6538247048634,
+    "sheets": {
+     "cut": {
+      "recycled": 1912,
+      "virgin": 48,
+      "neither": 1,
+      "total": 1961
+     },
+     "shared": {
+      "recycled": 1678,
+      "virgin": 282,
+      "neither": 1,
+      "total": 1961
+     }
+    },
+    "thicknessRule": 0.23816890617633193,
+    "shapeRatio": 0.240977087010093,
+    "checkPercent": {
+     "virgin": 0.06513301607833441,
+     "recycled": -0.32750819914676615
+    }
+   },
+   "hdpe": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.43383247160320615,
+      "index": 7,
+      "mass": 0.18911486275736047,
+      "co2": 0.35742709061141126,
+      "bend": 0.6000000000000001
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.4673052984148939,
+      "index": 8,
+      "mass": 0.20672091024919978,
+      "co2": 0.11576370973955188,
+      "bend": 0.6
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 36,
+     "virgin": 0,
+     "neither": 0,
+     "total": 36
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     },
+     "shared": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     }
+    },
+    "breakEven": 555.5546658185675,
+    "breakEvenShared": 671.8325695176595,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.3240477162087624,
+    "shapeRatio": 0.3238806256725746,
+    "checkPercent": {
+     "virgin": -0.184118170677095,
+     "recycled": -0.07357250603339402
+    }
+   },
+   "aluminium": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.1337281106894817,
+      "index": 1,
+      "mass": 0.02772986103257093,
+      "co2": 0.41040194328204976,
+      "bend": 0.5999999999999994
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.1337281106894817,
+      "index": 1,
+      "mass": 0.02772986103257093,
+      "co2": 0.01663791661954256,
+      "bend": 0.5999999999999994
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 108,
+     "virgin": 0,
+     "neither": 0,
+     "total": 108
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 54,
+      "virgin": 0,
+      "neither": 0,
+      "total": 54
+     },
+     "shared": {
+      "recycled": 54,
+      "virgin": 0,
+      "neither": 0,
+      "total": 54
+     }
+    },
+    "breakEven": 3333.3279949114053,
+    "breakEvenShared": 10392.890818568858,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.040540540540540536,
+    "shapeRatio": 0.04054054054054054,
+    "checkPercent": {
+     "virgin": -65.93669214575216,
+     "recycled": -65.93669214575216
+    }
+   },
+   "steel": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.1240237527982953,
+      "index": 1,
+      "mass": 0.05607858006527721,
+      "co2": 0.1306630915520959,
+      "bend": 0.6000000000000004
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.1240237527982953,
+      "index": 1,
+      "mass": 0.05607858006527721,
+      "co2": 0.038133434444388506,
+      "bend": 0.6000000000000004
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 36,
+     "virgin": 0,
+     "neither": 0,
+     "total": 36
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     },
+     "shared": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     }
+    },
+    "breakEven": 8159.161874459404,
+    "breakEvenShared": 19807.11973777615,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.2918454935622318,
+    "shapeRatio": 0.2918454935622318,
+    "checkPercent": {
+     "virgin": -83.2377816858538,
+     "recycled": -83.2377816858538
+    }
+   }
+  }
+ },
+ "rack": {
+  "curve": [
+   {
+    "share": 0.1,
+    "c": 4076049342.97218
+   },
+   {
+    "share": 0.15,
+    "c": 367214613.3297825
+   },
+   {
+    "share": 0.2,
+    "c": 821.4252161134218
+   },
+   {
+    "share": 0.25,
+    "c": 453.72480817143565
+   },
+   {
+    "share": 0.3,
+    "c": 360.07610307218744
+   },
+   {
+    "share": 0.35,
+    "c": 302.0300714038538
+   },
+   {
+    "share": 0.4,
+    "c": 271.90933638937275
+   },
+   {
+    "share": 0.45,
+    "c": 238.80222378868717
+   },
+   {
+    "share": 0.5,
+    "c": 212.8807390256316
+   },
+   {
+    "share": 0.55,
+    "c": 197.14956736334352
+   },
+   {
+    "share": 0.6,
+    "c": 189.57083163560645
+   },
+   {
+    "share": 0.7,
+    "c": 167.00041036640005
+   },
+   {
+    "share": 0.85,
+    "c": 152.1870464853906
+   },
+   {
+    "share": 1,
+    "c": 147.99902643576888
+   }
+  ],
+  "materials": {
+   "pp": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.31146554166908297,
+      "index": 5,
+      "mass": 0.3363827850026096,
+      "co2": 0.6189443244048017,
+      "bend": 3
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.2636249229284962,
+      "index": 4,
+      "mass": 0.2894601653754889,
+      "co2": 0.15341388764900912,
+      "bend": 3.0000000000000004
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 18,
+     "virgin": 0,
+     "neither": 0,
+     "total": 18
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 9,
+      "virgin": 0,
+      "neither": 0,
+      "total": 9
+     },
+     "shared": {
+      "recycled": 9,
+      "virgin": 0,
+      "neither": 0,
+      "total": 9
+     }
+    },
+    "breakEven": 493.3300881192296,
+    "breakEvenShared": 745.7813637038462,
+    "sheets": {
+     "cut": {
+      "recycled": 1924,
+      "virgin": 37,
+      "neither": 0,
+      "total": 1961
+     },
+     "shared": {
+      "recycled": 1722,
+      "virgin": 239,
+      "neither": 0,
+      "total": 1961
+     }
+    },
+    "thicknessRule": 0.23816890617633193,
+    "shapeRatio": 0.24786379258996716,
+    "checkPercent": {
+     "virgin": 0.019482092832639457,
+     "recycled": -0.765250265645473
+    }
+   },
+   "hdpe": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.35368725852380933,
+      "index": 6,
+      "mass": 0.4015057758762283,
+      "co2": 0.7588459164060715,
+      "bend": 3
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.38898346878956236,
+      "index": 6,
+      "mass": 0.4481089560455758,
+      "co2": 0.2509410153855225,
+      "bend": 2.9999999999999996
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 36,
+     "virgin": 0,
+     "neither": 0,
+     "total": 36
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     },
+     "shared": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     }
+    },
+    "breakEven": 493.3300881192296,
+    "breakEvenShared": 667.0149440052057,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.3240477162087624,
+    "shapeRatio": 0.33068770610770426,
+    "checkPercent": {
+     "virgin": -0.1049727659097483,
+     "recycled": 0.5215374100194643
+    }
+   },
+   "aluminium": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.19386647315623307,
+      "index": 2,
+      "mass": 0.10050037968419125,
+      "co2": 1.4874056193260305,
+      "bend": 3.000000000000003
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.19386647315623307,
+      "index": 2,
+      "mass": 0.10050037968419125,
+      "co2": 0.060300227810514744,
+      "bend": 3.000000000000003
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 108,
+     "virgin": 0,
+     "neither": 0,
+     "total": 108
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 54,
+      "virgin": 0,
+      "neither": 0,
+      "total": 54
+     },
+     "shared": {
+      "recycled": 54,
+      "virgin": 0,
+      "neither": 0,
+      "total": 54
+     }
+    },
+    "breakEven": 3083.3130507451847,
+    "breakEvenShared": 5989.6917923052415,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.040540540540540536,
+    "shapeRatio": 0.040540540540540536,
+    "checkPercent": {
+     "virgin": -75.50245771770886,
+     "recycled": -75.50245771770886
+    }
+   },
+   "steel": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.19119044967801038,
+      "index": 2,
+      "mass": 0.18010140359668583,
+      "co2": 0.419636270380278,
+      "bend": 3.0000000000000013
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.19119044967801038,
+      "index": 2,
+      "mass": 0.18010140359668583,
+      "co2": 0.12246895444574638,
+      "bend": 3.0000000000000013
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 36,
+     "virgin": 0,
+     "neither": 0,
+     "total": 36
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     },
+     "shared": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     }
+    },
+    "breakEven": 5878.5148101887335,
+    "breakEvenShared": 12208.782881679397,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.2918454935622318,
+    "shapeRatio": 0.2918454935622318,
+    "checkPercent": {
+     "virgin": -86.7429120954797,
+     "recycled": -86.7429120954797
+    }
+   }
+  }
+ },
+ "bridge": {
+  "curve": [
+   {
+    "share": 0.1,
+    "c": 5327676552.946861
+   },
+   {
+    "share": 0.15,
+    "c": 1910142071.3985372
+   },
+   {
+    "share": 0.2,
+    "c": 22208.659905792912
+   },
+   {
+    "share": 0.25,
+    "c": 583.8011915180252
+   },
+   {
+    "share": 0.3,
+    "c": 145.34436804736652
+   },
+   {
+    "share": 0.35,
+    "c": 122.81756663195831
+   },
+   {
+    "share": 0.4,
+    "c": 107.15524771835797
+   },
+   {
+    "share": 0.45,
+    "c": 95.7327945871119
+   },
+   {
+    "share": 0.5,
+    "c": 87.82316386565333
+   },
+   {
+    "share": 0.55,
+    "c": 80.63136852634247
+   },
+   {
+    "share": 0.6,
+    "c": 74.69301890755702
+   },
+   {
+    "share": 0.7,
+    "c": 66.88433545496456
+   },
+   {
+    "share": 0.85,
+    "c": 59.85077002634712
+   },
+   {
+    "share": 1,
+    "c": 56.92963927027306
+   }
+  ],
+  "materials": {
+   "pp": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.3145822305475149,
+      "index": 5,
+      "mass": 25.481160674348708,
+      "co2": 46.88533564080162,
+      "bend": 6
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.2939716752683044,
+      "index": 4,
+      "mass": 24.20856745834487,
+      "co2": 12.830540752922781,
+      "bend": 5.999999999999996
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 18,
+     "virgin": 0,
+     "neither": 0,
+     "total": 18
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 9,
+      "virgin": 0,
+      "neither": 0,
+      "total": 9
+     },
+     "shared": {
+      "recycled": 9,
+      "virgin": 0,
+      "neither": 0,
+      "total": 9
+     }
+    },
+    "breakEven": 474.4136605856088,
+    "breakEvenShared": 753.5234430196051,
+    "sheets": {
+     "cut": {
+      "recycled": 1924,
+      "virgin": 37,
+      "neither": 0,
+      "total": 1961
+     },
+     "shared": {
+      "recycled": 1729,
+      "virgin": 232,
+      "neither": 0,
+      "total": 1961
+     }
+    },
+    "thicknessRule": 0.23816890617633193,
+    "shapeRatio": 0.2736578629023847,
+    "checkPercent": {
+     "virgin": -0.9025822898136092,
+     "recycled": 140.0479726720027
+    }
+   },
+   "hdpe": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.35856829577411364,
+      "index": 6,
+      "mass": 30.52850470220804,
+      "co2": 57.69887388717319,
+      "bend": 6
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.38582111558774773,
+      "index": 6,
+      "mass": 33.33494438678141,
+      "co2": 18.66756885659759,
+      "bend": 6
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 36,
+     "virgin": 0,
+     "neither": 0,
+     "total": 36
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     },
+     "shared": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     }
+    },
+    "breakEven": 474.4136605856088,
+    "breakEvenShared": 674.8036174028657,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.3240477162087624,
+    "shapeRatio": 0.32353437075914065,
+    "checkPercent": {
+     "virgin": 0.5588897946217752,
+     "recycled": -1.2950125905432188
+    }
+   },
+   "aluminium": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.2402081743877143,
+      "index": 3,
+      "mass": 7.7827448501619445,
+      "co2": 115.18462378239678,
+      "bend": 5.999999999999993
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.2402081743877143,
+      "index": 3,
+      "mass": 7.7827448501619445,
+      "co2": 4.669646910097167,
+      "bend": 5.999999999999993
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 108,
+     "virgin": 0,
+     "neither": 0,
+     "total": 108
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 54,
+      "virgin": 0,
+      "neither": 0,
+      "total": 54
+     },
+     "shared": {
+      "recycled": 54,
+      "virgin": 0,
+      "neither": 0,
+      "total": 54
+     }
+    },
+    "breakEven": 3558.102454392066,
+    "breakEvenShared": 5858.922424259941,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.040540540540540536,
+    "shapeRatio": 0.040540540540540536,
+    "checkPercent": {
+     "virgin": 963.9165938082788,
+     "recycled": 963.9165938082788
+    }
+   },
+   "steel": {
+    "typical": {
+     "virgin": {
+      "status": "ok",
+      "share": 0.2311244302232924,
+      "index": 3,
+      "mass": 13.60745082939634,
+      "co2": 31.705360432493475,
+      "bend": 5.999999999999999
+     },
+     "recycled": {
+      "status": "ok",
+      "share": 0.2311244302232924,
+      "index": 3,
+      "mass": 13.60745082939634,
+      "co2": 9.253066563989512,
+      "bend": 5.999999999999999
+     },
+     "winner": "recycled"
+    },
+    "verdict": "recycled",
+    "tally": {
+     "recycled": 36,
+     "virgin": 0,
+     "neither": 0,
+     "total": 36
+    },
+    "byRule": {
+     "cut": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     },
+     "shared": {
+      "recycled": 18,
+      "virgin": 0,
+      "neither": 0,
+      "total": 18
+     }
+    },
+    "breakEven": 6232.373587200887,
+    "breakEvenShared": 12007.581669012792,
+    "sheets": {
+     "cut": null,
+     "shared": null
+    },
+    "thicknessRule": 0.2918454935622318,
+    "shapeRatio": 0.2918454935622318,
+    "checkPercent": {
+     "virgin": 572.3711950113052,
+     "recycled": 572.3711950113052
+    }
+   }
+  }
+ }
+}

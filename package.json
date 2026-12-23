@@ -1,1 +1,12 @@
-{"name":"remelt","version":"1.0.0","private":true,"type":"module","license":"MIT"}
+{
+  "name": "second-life",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "check": "python tests/browser_test.py",
+    "serve": "python -m http.server 8000 --directory docs"
+  }
+}

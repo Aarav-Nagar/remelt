@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Life — Do recycled materials still cut carbon when they are softer?</title>
+  <meta name="description" content="2D finite-element topology optimisation comparing virgin and recycled plastics and metals across three structural parts held to the same bending limit.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#materials-panel">Skip to material comparisons</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <p class="eyebrow">STRUCTURAL TOPOLOGY + EMBODIED CARBON</p>
+        <h1>Second Life</h1>
+        <p class="subtitle">When recycled material is softer, a part needs more of it to bend the same amount. Does it still win on carbon?</p>
+      </div>
+      <nav class="part-tabs" aria-label="Test parts" id="part-tabs"></nav>
+      <div class="top-links">
+        <a href="#findings-section">Findings</a>
+        <a href="#validation-section">Validation</a>
+        <a href="#sources-section">Sources &amp; limits</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="bench" aria-label="Interactive bending and shape bench">
+      <div class="board-col">
+        <div class="board-card">
+          <div class="board-head">
+            <div>
+              <h2 id="part-title">Shelf bracket</h2>
+              <p class="part-spec" id="part-spec">240 &times; 160 mm box &middot; 12 mm plate &middot; 200 N load &middot; 0.60 mm limit</p>
+            </div>
+            <div class="board-actions">
+              <div class="view-group" role="group" aria-label="Shape display mode">
+                <button type="button" class="seg-btn" data-view="overlay" aria-pressed="true">Compare both</button>
+                <button type="button" class="seg-btn" data-view="recycled" aria-pressed="false">Recycled</button>
+                <button type="button" class="seg-btn" data-view="virgin" aria-pressed="false">Virgin</button>
+              </div>
+              <button type="button" class="action-btn" id="reset-pins">Reset pins</button>
+            </div>
+          </div>
+
+          <div class="legend-bar" aria-label="Shape legend">
+            <span class="leg-item"><span class="swatch swatch-recycled"></span><span>Recycled silhouette (<strong id="leg-recycled-label">PP 31.1%</strong>)</span></span>
+            <span class="leg-item"><span class="swatch swatch-virgin"></span><span>Virgin outline (<strong id="leg-virgin-label">PP 37.8%</strong>)</span></span>
+            <span class="leg-item"><span class="swatch swatch-load"></span><span>Load arrow (drag or arrow keys)</span></span>
+            <span class="leg-item"><span class="swatch swatch-support"></span><span>Supports</span></span>
+          </div>
+
+          <div class="drawing-wrap" id="drawing-wrap">
+            <canvas id="part-canvas" width="900" height="540" aria-label="Topology optimised part silhouette"></canvas>
+            <div class="pin-layer" id="pin-layer"></div>
+          </div>
+
+          <div class="board-foot">
+            <p class="solve-status" id="solve-status" role="status" aria-live="polite">Loaded precomputed 14-step SIMP curve. Drag load or support pins to re-solve in your browser.</p>
+            <p class="part-story" id="part-story"></p>
+          </div>
+        </div>
+
+        <div class="controls-card">
+          <div class="slider-grid">
+            <div class="control-block">
+              <div class="control-head">
+                <label for="force-slider">Downward load</label>
+                <output id="force-out" for="force-slider">200 N</output>
+              </div>
+              <input id="force-slider" type="range" min="50" max="600" step="10" value="200">
+            </div>
+
+            <div class="control-block">
+              <div class="control-head">
+                <label for="limit-slider">Bending limit at load</label>
+                <output id="limit-out" for="limit-slider">0.60 mm</output>
+              </div>
+              <input id="limit-slider" type="range" min="0.2" max="2" step="0.05" value="0.6">
+            </div>
+
+            <div class="control-block">
+              <span class="control-label">Carbon accounting rule</span>
+              <div class="rule-group" role="group" aria-label="Carbon accounting rule">
+                <button type="button" class="seg-btn" data-rule="cut" aria-pressed="true">Scrap comes free (cut-off)</button>
+                <button type="button" class="seg-btn" data-rule="shared" aria-pressed="false">Shared (open loop)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-strip" id="active-detail"></div>
+        </div>
+      </div>
+
+      <aside class="materials-col" id="materials-panel" aria-label="Material sample cards">
+        <div class="panel-head">
+          <h2>Material sample cards</h2>
+          <p class="panel-note">Select a material to inspect its silhouette. Each uses a realistic plate thickness for that material, so compare recycled vs virgin within each card rather than across cards.</p>
+        </div>
+        <div class="cards-stack" id="material-cards"></div>
+      </aside>
+    </section>
+
+    <section class="report-section" id="findings-section" aria-labelledby="findings-heading">
+      <div class="section-head">
+        <p class="eyebrow">PRE-REGISTERED COMPARISON</p>
+        <h2 id="findings-heading">Findings across 594 parameter combinations &amp; 1,961 PP sheet pairings</h2>
+        <p class="section-lead">Before running the comparison, we locked three parts, four materials, both carbon rules, and the full uncertainty intervals in <a href="https://github.com/Aarav-Nagar/remelt/blob/main/ANALYSIS.md" target="_blank" rel="noopener">ANALYSIS.md</a>.</p>
+      </div>
+
+      <div class="summary-grid" id="findings-summary"></div>
+
+      <div class="pp-panel">
+        <div class="pp-head">
+          <div>
+            <h3>Polypropylene: all 53 recycled &times; 37 virgin data sheets</h3>
+            <p class="pp-sub" id="pp-sub">Stoll &amp; S&auml;ngerlaub (2021) Table S2 compiles 53 recycled PP tensile moduli (223&ndash;2,040 MPa, median 1,414 MPa) and 37 virgin PP moduli (500&ndash;2,500 MPa, median 1,150 MPa; filler grades unstated).</p>
+          </div>
+          <div class="pp-stat" id="pp-matrix-stat"></div>
+        </div>
+        <div class="pp-bars" id="pp-bars"></div>
+        <div class="pp-strip-wrap">
+          <canvas id="pp-strip" width="920" height="170" aria-label="Distribution of 53 recycled vs 37 virgin polypropylene moduli with break-even line"></canvas>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <h3>Shape-based result vs simple thickness rule</h3>
+        <p class="table-note">If plate thickness is free to scale continuously, carbon ratio follows (carbon<sub>r</sub>/carbon<sub>v</sub>) &times; (&rho;<sub>r</sub>/&rho;<sub>v</sub>) &times; (E<sub>v</sub>/E<sub>r</sub>). At fixed plate thickness, carving a 2D silhouette adds a 0&ndash;3.6 percentage point penalty near slender truss transitions, and optimizing directly at sparse metal fills (12&ndash;24%) exposes sharp 0/1 connectivity steps that log-log curve reading alone misses.</p>
+        <div id="study-table-wrap"></div>
+      </div>
+    </section>
+
+    <section class="report-section" id="validation-section" aria-labelledby="validation-heading">
+      <div class="section-head">
+        <p class="eyebrow">SOLVER VERIFICATION</p>
+        <h2 id="validation-heading">Checked against published MBB benchmarks &amp; Timoshenko hand calculation</h2>
+      </div>
+      <div class="val-grid" id="validation-grid"></div>
+    </section>
+
+    <section class="report-section sources-section" id="sources-section" aria-labelledby="sources-heading">
+      <div class="section-head">
+        <p class="eyebrow">METHODOLOGY, SOURCES &amp; LIMITS</p>
+        <h2 id="sources-heading">What this model includes &mdash; and what it cannot tell you</h2>
+      </div>
+      <div class="limits-grid">
+        <div class="limits-box">
+          <h3>What this cannot say</h3>
+          <ul>
+            <li><strong>2D linear elasticity only:</strong> no yield stress, fatigue, creep under sustained load, UV weathering, or fastener tear-out.</li>
+            <li><strong>Thin plate buckling omitted:</strong> 1.5&ndash;8 mm steel and aluminium webs would buckle out-of-plane before pure planar deflection governs.</li>
+            <li><strong>No cross-material ranking:</strong> plastics and metals use different plate thicknesses (e.g., 12 mm PP vs 1.5 mm steel).</li>
+            <li><strong>Scrap accounting matters:</strong> IAI&apos;s 0.6 t CO2e/t aluminium figure covers recycling process emissions only; DNV-checked Hydro CIRCAL (&ge;75% post-consumer scrap) averages 1.9 t CO2e/t.</li>
+            <li><strong>Research &amp; educational model:</strong> not stamped or rated for real safety-critical hardware.</li>
+          </ul>
+        </div>
+        <div class="limits-box">
+          <h3>How the solver &amp; data work</h3>
+          <ul>
+            <li>Plane-stress Q4 elements (Poisson ratio &nu; = 0.3) solved via a custom banded Cholesky solver in JavaScript (`docs/js/fem.js`).</li>
+            <li>SIMP topology optimisation (`p = 3`, density filter `r_min = 1.8` elements) following Sigmund (2001) and Andreassen et al. (2011), cross-checked against a Python transcription of `top88.m`.</li>
+            <li>Monotone compliance envelope over 14 hardened solid-or-empty volume shares (`10%` to `100%`), preserving solid bosses at the load and supports.</li>
+            <li>Code &amp; analysis: written at Aarav Nagar&apos;s request using Claude Code (Anthropic) and Gemini in Antigravity, with every benchmark verified locally.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Material &amp; carbon data sources (verified Dec 2026)</h3>
+      <ol class="source-list" id="source-list"></ol>
+    </section>
+  </main>
+</body>
+</html>

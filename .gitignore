@@ -1,5 +1,4 @@
-node_modules/
+tests/shots/
 __pycache__/
-video/*.mp4
-video/work/
-*.log
+*.pyc
+*.mp4
