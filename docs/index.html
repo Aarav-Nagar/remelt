@@ -48,10 +48,12 @@
             </div>
           </div>
 
+          <p class="answer" id="answer"></p>
+
           <div class="legend-bar" aria-label="Shape legend">
-            <span class="leg-item"><span class="swatch swatch-recycled"></span><span>Recycled silhouette (<strong id="leg-recycled-label">HDPE 40.9%</strong>)</span></span>
+            <span class="leg-item"><span class="swatch swatch-recycled"></span><span>Recycled shape (<strong id="leg-recycled-label">HDPE 40.9%</strong> of the box)</span></span>
             <span class="leg-item"><span class="swatch swatch-added"></span><span>Extra recycled needed</span></span>
-            <span class="leg-item"><span class="swatch swatch-virgin"></span><span>Virgin outline (<strong id="leg-virgin-label">HDPE 37.7%</strong>)</span></span>
+            <span class="leg-item"><span class="swatch swatch-virgin"></span><span>Virgin outline (<strong id="leg-virgin-label">HDPE 37.7%</strong> of the box)</span></span>
             <span class="leg-item"><span class="swatch swatch-load"></span><span>Load arrow (drag or arrow keys)</span></span>
             <span class="leg-item"><span class="swatch swatch-support"></span><span>Supports</span></span>
           </div>
@@ -62,7 +64,7 @@
           </div>
 
           <div class="board-foot">
-            <p class="solve-status" id="solve-status" role="status" aria-live="polite">Loaded precomputed 14-step SIMP curve. Drag load or support pins to re-solve in your browser.</p>
+            <p class="solve-status" id="solve-status" role="status" aria-live="polite">Loaded precomputed shapes. Drag load or support pins to work out a new shape in your browser.</p>
             <p class="part-story" id="part-story"></p>
           </div>
         </div>
@@ -101,7 +103,7 @@
       <aside class="materials-col" id="materials-panel" aria-label="Material sample cards">
         <div class="panel-head">
           <h2>Material sample cards</h2>
-          <p class="panel-note">Compare the two grades within a card. The drawing shows a nearby sample. Fill and carbon are estimates between samples. Check the actual part before building.</p>
+          <p class="panel-note">Compare the two grades within a card. The drawing shows a nearby sample. Weight and carbon are estimates between samples. Check the actual part before building.</p>
         </div>
         <div class="cards-stack" id="material-cards"></div>
       </aside>

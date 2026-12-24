@@ -59,6 +59,11 @@ def run():
             page.screenshot(path=str(DOCS / 'screenshot.png'))
             page.screenshot(path=str(OUT / 'desk-hdpe.png'))
 
+            # The page's question is answered in words, and the words match the cards.
+            answer = page.locator('#answer').inner_text()
+            stamp = page.locator('[data-material="hdpe"] .mat-stamp').inner_text()
+            assert answer.startswith('Recycled wins.') and stamp in answer, f'{answer!r} does not match {stamp!r}'
+
             # Test Side-by-side split view and PP card click
             page.locator('[data-view="split"]').click()
             page.screenshot(path=str(OUT / 'desk-split.png'))

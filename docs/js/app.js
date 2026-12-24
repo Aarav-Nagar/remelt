@@ -200,7 +200,7 @@ function selectPart(id) {
   fs.min = part.forceRange[0]; fs.max = part.forceRange[1]; fs.step = part.forceRange[2]; fs.value = state.force;
   const ls = el('limit-slider');
   ls.min = part.limitRange[0]; ls.max = part.limitRange[1]; ls.step = part.limitRange[2]; ls.value = state.limit;
-  setStatus('Loaded precomputed 14-step SIMP curve. Drag load or support pins to re-solve in your browser.');
+  setStatus('Loaded precomputed shapes. Drag load or support pins to work out a new shape in your browser.');
   renderAll();
 }
 
@@ -525,6 +525,20 @@ function syncPins(canvas, part, geom) {
   s2Pin.style.top = `${pctY(state.supports[1].y)}%`;
 }
 
+/** The page's question answered in words, for the part and material on show. */
+function answerFor({ mat, v, r }) {
+  if (v.co2 == null && r.co2 == null) return ['', `Neither ${mat.short} grade can meet this limit in this box.`];
+  if (r.co2 == null) return ['Virgin only.', `Recycled ${mat.short} is too soft to meet this limit in this box.`];
+  if (v.co2 == null) return ['Recycled only.', `Virgin ${mat.short} cannot meet this limit in this box.`];
+  const heavier = (r.mass / v.mass - 1) * 100;
+  const less = (1 - r.co2 / v.co2) * 100;
+  const weight = Math.abs(heavier) < 0.05 ? 'weighs the same' : `weighs ${Math.abs(heavier).toFixed(1)}% ${heavier > 0 ? 'more' : 'less'}`;
+  if (Math.abs(less) < 0.05) return ['A tie.', `The recycled part ${weight} and causes the same carbon.`];
+  const joiner = (heavier >= 0.05) === (less > 0) ? 'but' : 'and';
+  return [less > 0 ? 'Recycled wins.' : 'Virgin wins.',
+    `The recycled part ${weight} ${joiner} causes ${Math.abs(less).toFixed(1)}% ${less > 0 ? 'less' : 'more'} carbon.`];
+}
+
 function renderMaterialCards(evals) {
   const stack = el('material-cards');
   const maxCo2 = Math.max(1e-6, ...evals.flatMap(e => [e.v.co2 || 0, e.r.co2 || 0]));
@@ -580,8 +594,8 @@ function renderMaterialCards(evals) {
         <span class="bar-num">${fmtCo2(r.co2)}</span>
       </div>
       <div class="mat-meta">
-        <span>Fill: V ${fmtPct(v.share)} (${fmtMass(v.mass)}) &middot; R ${fmtPct(r.share)} (${fmtMass(r.mass)})</span>
-        <span>${state.rule === 'cut' ? 'Cut-off' : 'Shared'} sweep: ${full.byRule[state.rule].recycled}/${full.byRule[state.rule].total} recycled wins</span>
+        <span>Weight: virgin ${fmtMass(v.mass)}, recycled ${fmtMass(r.mass)}</span>
+        <span>Recycled wins in ${full.byRule[state.rule].recycled} of ${full.byRule[state.rule].total} cases tried</span>
       </div>
     `;
     return btn;
@@ -596,13 +610,13 @@ function renderActiveDetail(active) {
 
   el('active-detail').innerHTML = `
     <div class="metric-box">
-      <div class="metric-k">Typical stiffness</div>
-      <div class="metric-v">V ${mat.virgin.modulus.typ.toLocaleString()} &middot; R ${mat.recycled.modulus.typ.toLocaleString()} MPa</div>
+      <div class="metric-k">Stiffness, virgin vs recycled</div>
+      <div class="metric-v">${mat.virgin.modulus.typ.toLocaleString()} vs ${mat.recycled.modulus.typ.toLocaleString()} MPa</div>
       <div class="metric-sub">${mat.rangeNote}</div>
     </div>
     <div class="metric-box">
-      <div class="metric-k">Mass (${loadSpec.thickness} mm plate)</div>
-      <div class="metric-v">V ${fmtMass(v.mass)} &middot; R ${fmtMass(r.mass)}</div>
+      <div class="metric-k">Weight, virgin vs recycled</div>
+      <div class="metric-v">${fmtMass(v.mass)} vs ${fmtMass(r.mass)}</div>
       <div class="metric-sub">Box fill: ${fmtPct(v.share)} vs ${fmtPct(r.share)}</div>
     </div>
     <div class="metric-box">
@@ -641,6 +655,9 @@ function renderAll() {
   const stack = el('material-cards');
   stack.classList.toggle('updating', solvingCustom);
   stack.setAttribute('aria-busy', String(solvingCustom));
+  const [lead, rest] = active ? answerFor(active) : ['', ''];
+  el('answer').classList.toggle('virgin', lead.startsWith('Virgin'));
+  el('answer').replaceChildren(Object.assign(document.createElement('strong'), { textContent: lead }), ` ${rest}`);
   if (!active) {
     stack.textContent = 'Material comparisons require a complete layout. See the solver status by the diagram.';
     el('active-detail').replaceChildren();
