@@ -655,7 +655,8 @@ function renderAll() {
   const stack = el('material-cards');
   stack.classList.toggle('updating', solvingCustom);
   stack.setAttribute('aria-busy', String(solvingCustom));
-  const [lead, rest] = active ? answerFor(active) : ['', ''];
+  // While pins are being solved the old result is out of date, so it is not stated as the answer.
+  const [lead, rest] = solvingCustom ? ['', 'Working out the new shape\u2026'] : active ? answerFor(active) : ['', ''];
   el('answer').classList.toggle('virgin', lead.startsWith('Virgin'));
   el('answer').replaceChildren(Object.assign(document.createElement('strong'), { textContent: lead }), ` ${rest}`);
   if (!active) {
