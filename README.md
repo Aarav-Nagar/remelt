@@ -1,36 +1,56 @@
 # Second Life
 
-[Open the interactive model](https://aarav-nagar.github.io/remelt/) · [Study plan](ANALYSIS.md) · [Results and limitations](FINDINGS.md)
+**Recycled plastic can bend more easily, so a part may need more of it. Is it still better for the climate?**
 
-**Can a heavier recycled bracket still have a smaller carbon footprint?** Choose high-density polyethylene on the shelf bracket. The recycled grade bends more, so the model gives it a thicker web. Its estimated mass increases from 189.1 to 206.7 g. Under cut-off accounting the footprint falls from 0.357 to 0.116 kg CO₂e. Switch to shared accounting to see the saving shrink.
+[**Open the site**](https://aarav-nagar.github.io/remelt/) · [Findings](FINDINGS.md) · [Full details](DETAILS.md)
 
-![Comparison of two shelf bracket designs in Second Life](docs/screenshot.png)
+![Two shelf brackets side by side, one new material and one recycled](docs/screenshot.png)
 
-## Try it
+## What it does
 
-1. Select a material. Compare the two grades within that card because each material has its own plate thickness.
-2. Move the load slider or change the maximum allowed deflection. Drag a pin or use the arrow keys to calculate a new layout in a Web Worker. Reset returns to the original layout.
-3. Compare the accounting rules. Cut-off assigns scrap no burden from its first use. Shared assigns it some of that burden. Both count recycling.
-4. Open Findings to see the fixed study. The original 594 rows include repeated metal moduli. Recycled grades win all 210 distinct input combinations. For all 53 × 37 polypropylene data-sheet pairs on the bracket, that count becomes 1,912 under cut-off and 1,678 under shared accounting, out of 1,961.
+Second Life designs the same shelf bracket twice, once in new material and once in recycled. Both must hold the same load and bend no more than the same limit. Then it compares the carbon footprint of making each one.
 
-## What the computation can tell you
+- **Pick a material** and see both designs.
+- **Change the load**, the bend limit or where the bracket is held, and it works out a new shape.
+- **Switch the accounting rule.** How much of the first product's pollution should the recycled part carry? The answer changes the saving.
 
-The JavaScript solver uses plane-stress Q4 finite elements, banded Cholesky factorisation and SIMP topology optimisation after Sigmund (2001) and Andreassen et al. (2011). The default layouts have 14 sampled fills. Moving pins runs a shorter six-fill search. The drawing shows a nearby sample and the numerical comparison uses interpolation. Production emissions equal estimated mass times the selected material factor. [Sources and assumptions](docs/js/materials.js) are included.
+## An example
 
-Two reference beam checks agree with published compliance values to within 0.02%. Interpolation is a separate source of error. Directly optimising at the estimated recycled polypropylene beam fill exceeded the target deflection by 140%. Some sparse metal designs had larger errors. The tool screens material choices. It cannot certify strength, buckling, creep, fatigue, fasteners or manufacturing, and it omits use and disposal.
+For a bracket made of high-density polyethylene, the plastic in milk jugs:
 
-## Reproduce the checks
+| | New | Recycled |
+|---|---|---|
+| Weight | 189.1 g | 206.7 g |
+| Footprint (CO₂e) | 0.357 kg | 0.116 kg |
 
-Use Node 22 or later. For the browser check, install Python, run `python -m pip install playwright` and `python -m playwright install chromium`. The production site needs only a static server.
+The recycled bracket is **heavier but has about a third of the footprint**. That is when the recycled plastic carries no pollution from its first use. If it has to share some, the saving drops from about 68% to about 29%.
+
+Recycled won all 210 cases in the main study, across a shelf bracket, a bike rack arm and a small footbridge. When we tried every pair of polypropylene data sheets for the bracket, new material sometimes won: recycled came out ahead in 1,912 of 1,961 pairs under the first rule and 1,678 under the sharing rule.
+
+## How it works
+
+1. Split the bracket into small squares and work out how each one bends.
+2. Move material to where it does the most work, until the shape settles. This is called topology optimization.
+3. Find how much material each grade needs to stay within the bend limit.
+4. Multiply the weight by the material's published carbon figure.
+
+## Run it on your computer
+
+You need Node 22 or newer.
 
 ```sh
+npm run serve    # open http://localhost:8000
 npm test
-npm run check
-npm run serve
+npm run check    # browser check; needs Python and Playwright
 ```
 
-Open [localhost on port 8000](http://localhost:8000/). The raw study rows in [eval/results.json](eval/results.json) retain all three modulus slots per side. The interface uses the distinct option in [sizing.js](docs/js/sizing.js). The tests exercise both.
+## Good to know
+
+- Use it to compare materials, not to approve a real part. It does not check strength, cracking, wear or screws.
+- It counts making the part, not using it or throwing it away.
+- Weights are estimated from a few simulated shapes, and some have large errors. When we simulated the recycled polypropylene footbridge directly, it bent 140% past the limit. Some thin metal designs were further off. See [FINDINGS.md](FINDINGS.md).
+- Two standard test beams match published answers to within 0.02%.
 
 ## Credits
 
-At Aarav Nagar’s request, Claude Code, Gemini in Antigravity and OpenAI Codex helped implement and test the code, analyse the results and prepare the text and demo. The narration uses a synthetic Piper voice. See [LICENSE](LICENSE) for the code licence. The linked publications and datasets retain their own terms.
+The solver follows Sigmund (2001) and Andreassen et al. (2011). Material sources are listed in [materials.js](docs/js/materials.js) and keep their own terms. **AI help:** Claude Code, Gemini in Antigravity and OpenAI Codex helped write and test the code, analyze the results and prepare the text and demo, at Aarav Nagar's request. The demo voice is computer generated. Code: [MIT](LICENSE).
